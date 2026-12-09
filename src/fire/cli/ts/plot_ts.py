@@ -235,6 +235,7 @@ def plot_hts_analyse(
     statistik: StatistikHts,
     alpha: float = 0.05,
     plot_errbars: bool = False,
+    filnavn: Path = None,
 ):
     """
     Plot resultaterne af en Højdetidsserie-analyse.
@@ -317,6 +318,11 @@ def plot_hts_analyse(
         ha="center",
         va="center",
     )
+
+    if filnavn is not None:
+        plt.savefig(filnavn)
+        plt.close()
+        return
 
     plt.show()
 
@@ -401,6 +407,7 @@ def plot_tidsserier(
     tidsserier: list[HøjdeTidsserie],
     fremhæv_nyeste_punkt: bool = False,
     y_enhed: str = "mm",
+    filnavn: Path = None,
 ) -> None:
     """
     Et simpelt plot af en liste af Højdetidsserier
@@ -469,4 +476,10 @@ def plot_tidsserier(
     plt.ylabel(f"Normaliseret kote [{y_enhed}]")
     plt.legend()
     plt.grid()
+
+    if filnavn is not None:
+        plt.savefig(filnavn)
+        plt.close()
+        return
+
     plt.show()
