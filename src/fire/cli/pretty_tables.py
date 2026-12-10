@@ -179,6 +179,30 @@ def gem_til_excel(
     df.to_excel(fil, index=False)
 
 
+def gem_til_csv(
+    overskrifter: list[str],
+    data: list[list],
+    fil: Path,
+    format: str = "row",
+):
+    """
+    Gem data til csv
+
+    Er data givet som lister med kolonner, kan dette angives med `format='col'`, hvorefter
+    data transponeres til række-format før videre behandling.
+    """
+    if not format in ("row", "col"):
+        raise ValueError("Format skal være 'row' eller 'col'")
+
+    rækker = data
+    # Hvis liste af kolonner er givet, transponeres de til liste af rækker
+    if format == "col":
+        rækker = list(zip(*data))
+
+    df = pd.DataFrame.from_records(rækker, columns=overskrifter).round(4)
+    df.to_csv(fil, index=False)
+
+
 def gem_til_html(
     tabel: Table,
     fil: Path,

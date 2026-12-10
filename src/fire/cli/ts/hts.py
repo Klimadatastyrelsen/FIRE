@@ -16,6 +16,7 @@ from fire.cli.ts import (
 from fire.cli.ts.statistik_ts import (
     StatistikHts,
     beregn_statistik_til_hts_rapport,
+    gem_statistik_til_csv,
 )
 from fire.cli.ts.plot_ts import (
     plot_tidsserie,
@@ -53,7 +54,7 @@ i tidsserien.  Se ``fire ts hts --help`` for yderligere detaljer.""",
     "-f",
     required=False,
     type=click.Path(writable=True),
-    help="Skriv den udtrukne tidsserie til Excel fil.",
+    help="Skriv den udtrukne tidsserie til csv-fil.",
 )
 @fire.cli.default_options()
 def hts(objekt: str, parametre: str, fil: click.Path, **kwargs) -> None:
@@ -99,7 +100,7 @@ def hts(objekt: str, parametre: str, fil: click.Path, **kwargs) -> None:
 
     Gem tidsserie med samtlige tilgængelige parametre::
 
-        fire ts hts SUL3_HTS_81103 -p alle -f SUL3_HTS_81103.xlsx
+        fire ts hts SUL3_HTS_81103 -p alle -f SUL3_HTS_81103.csv
     """
     _udtræk_tidsserie(objekt, HøjdeTidsserie, None, HTS_PARAMETRE, parametre, fil)
     return
@@ -383,17 +384,7 @@ def analyse_hts(
 
     # Gem statistik
     if fil:
-        linjer = ""
-        for _, statistik in ts_statistik.items():
-            header = str(statistik).split("\n")[0]
-            linje = str(statistik).split("\n")[1]
-
-            linjer += f"{linje}\n"
-
-        outstr = f"{header}\n{linjer}"
-
-        with open(fil, "w") as f:
-            f.write(outstr)
+        gem_statistik_til_csv(fil, ts_statistik.values())
 
     if not plot:
         return

@@ -13,9 +13,6 @@ from fire.api.model import (
 from fire.api.model.tidsserier import (
     TidsserieEnsemble,
 )
-from fire.cli.pretty_tables import (
-    gem_til_excel,
-)
 from fire.cli.ts.plot_ts import (
     plot_tidsserie,
     plot_gnss_analyse,
@@ -26,6 +23,7 @@ from fire.cli.ts.plot_ts import (
 )
 from fire.cli.ts.statistik_ts import (
     beregn_statistik_til_gnss_rapport,
+    gem_statistik_til_csv,
 )
 
 from fire.cli.ts import (
@@ -98,7 +96,7 @@ i tidsserien.  Se ``fire ts gnss --help`` for yderligere detaljer.""",
     "-f",
     required=False,
     type=click.Path(writable=True),
-    help="Skriv den udtrukne tidsserie til Excel fil.",
+    help="Skriv den udtrukne tidsserie til csv-fil.",
 )
 @click.option(
     "--srid",
@@ -177,7 +175,7 @@ def gnss(objekt: str, parametre: str, fil: click.Path, srid: str, **kwargs) -> N
 
     Gem tidsserie med samtlige tilgængelige parametre::
 
-        fire ts gnss TILS_5D_IGb08 -p alle -f TILS_5D_IGb08.xlsx
+        fire ts gnss TILS_5D_IGb08 -p alle -f TILS_5D_IGb08.csv
     """
 
     # Hvis ingen søgekriterier er givet, så henter vi en liste over alle tidsserier
@@ -749,12 +747,8 @@ def analyse_gnss(
 
     # Gem statistik
     if fil:
-        rows = []
-        for _, statistik in ts_statistik.items():
-            rows.append(statistik.row())
+        gem_statistik_til_csv(fil, ts_statistik.values())
 
-        header = statistik.header()
-        gem_til_excel(header, rows, fil)
 
     if not plot:
         return
