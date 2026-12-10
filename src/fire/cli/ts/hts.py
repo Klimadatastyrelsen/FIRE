@@ -257,7 +257,7 @@ def analyse_hts(
     nmin: int,
     plot: bool,
     nyt_jessenpunkt: str,
-    gem_plots_i_mappe,
+    gem_plots_i_mappe: click.Path,
     **kwargs,
 ):
     """
@@ -402,6 +402,7 @@ def analyse_hts(
 
     filnavn = None
     if gem_plots_i_mappe is not None:
+        gem_plots_i_mappe = Path(gem_plots_i_mappe)
         filnavn = gem_plots_i_mappe / Path(f"{punktsamling.navn}.png")
 
     # Plot punktsamlingens tidsserier
@@ -410,9 +411,10 @@ def analyse_hts(
     # Detaljerede plots af analyseresultater for de enkelte tidsrækker.
     for ts in tidsserier:
         if gem_plots_i_mappe is not None:
-            filnavn = gem_plots_i_mappe / Path(
-                f"{ts_statistik[ts.navn].TidsserieID}.png"
-            )
+            filnavn = f"{ts_statistik[ts.navn].TidsserieID}.png"
+            # Nogle tidsseriers navne indeholder "/". Disse erstattes af "_"
+            filnavn = filnavn.replace("/", "_")
+            filnavn = gem_plots_i_mappe / filnavn
 
         plot_hts_analyse("Kote [mm]", ts.linreg, ts_statistik[ts.navn], filnavn=filnavn)
 
