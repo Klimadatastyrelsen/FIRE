@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import click
 import pandas as pd
 from sqlalchemy.exc import NoResultFound
@@ -52,6 +54,13 @@ def bestem_labels(srid: Srid):
     labels = tid + labels_xyz + labels_sxyz
 
     return parms, labels
+
+
+def valider_mappe(ctx, param, value):
+    """Opret mappe hvis den ikke eksisterer"""
+    if value is not None:
+        Path(value).mkdir(parents=True, exist_ok=True)
+    return value
 
 
 def _print_tidsserieoversigt(

@@ -1,4 +1,5 @@
 from datetime import datetime
+from pathlib import Path
 
 import click
 import pandas as pd
@@ -12,6 +13,7 @@ from fire.api.model import (
 from fire.cli.ts import (
     _udtræk_tidsserie,
     skift_jessenpunkt,
+    valider_mappe,
 )
 from fire.cli.ts.statistik_ts import (
     StatistikHts,
@@ -32,7 +34,7 @@ from fire.cli.ts import ts
 HTS_PARAMETRE = {
     "t": "t",
     "decimalår": "decimalår",
-    "kote":"kote",
+    "kote": "kote",
     "sz": "sz",
 }
 
@@ -104,6 +106,7 @@ def hts(objekt: str, parametre: str, fil: click.Path, **kwargs) -> None:
     """
     _udtræk_tidsserie(objekt, HøjdeTidsserie, None, HTS_PARAMETRE, parametre, fil)
     return
+
 
 @ts.command()
 @click.argument("tidsserie", required=True, type=str)
@@ -232,13 +235,20 @@ def plot_hts(tidsserie: str, plottype: str, parametre: str, **kwargs) -> None:
     required=False,
     type=str,
     default="",
-    help="Angiv ident for nyt referencepunkt som skal bruges i analysen"
+    help="Angiv ident for nyt referencepunkt som skal bruges i analysen",
 )
 @click.option(
     "--plot/--no-plot",
     is_flag=True,
     default=True,
     help="Vælg om plots skal vises eller ej.",
+)
+@click.option(
+    "--gem-plots-i-mappe",
+    required=False,
+    type=click.Path(writable=True),
+    callback=valider_mappe,
+    help="Gem plots i given mappe",
 )
 @fire.cli.default_options()
 def analyse_hts(
@@ -247,6 +257,7 @@ def analyse_hts(
     nmin: int,
     plot: bool,
     nyt_jessenpunkt: str,
+    gem_plots_i_mappe: click.Path,
     **kwargs,
 ):
     """
@@ -332,12 +343,16 @@ def analyse_hts(
         ugyldige_tidsserier = [
             ts
             for ts in tidsserier
-            if not (ts.punktsamling.jessenkote == punktsamling.jessenkote
-            and ts.punktsamling.jessenpunkt == punktsamling.jessenpunkt)
+            if not (
+                ts.punktsamling.jessenkote == punktsamling.jessenkote
+                and ts.punktsamling.jessenpunkt == punktsamling.jessenpunkt
+            )
         ]
 
         if ugyldige_tidsserier:
-            raise SystemExit("Fandt tidsserier i forskellige lokale højdesystemer. Afbryder!")
+            raise SystemExit(
+                "Fandt tidsserier i forskellige lokale højdesystemer. Afbryder!"
+            )
 
     else:
         tidsserier: list[HøjdeTidsserie] = punktsamling.tidsserier
@@ -346,14 +361,10 @@ def analyse_hts(
     if nyt_jessenpunkt:
         nj = fire.cli.firedb.hent_punkt(nyt_jessenpunkt)
         fire.cli.print(f"Skifter Jessenpunkt til {nyt_jessenpunkt}")
-        punktsamling, tidsserier  = skift_jessenpunkt(punktsamling, tidsserier, nj)
+        punktsamling, tidsserier = skift_jessenpunkt(punktsamling, tidsserier, nj)
 
     # Filtrér desuden på minimum antal punkter, da de ikke kan filtreres via SQL
-    tidsserier = [
-        ts
-        for ts in tidsserier
-        if (len(ts) >= nmin )
-    ]
+    tidsserier = [ts for ts in tidsserier if (len(ts) >= nmin)]
 
     if not tidsserier:
         raise SystemExit("Fandt ingen tidsserier")
@@ -389,11 +400,22 @@ def analyse_hts(
     if not plot:
         return
 
+    filnavn = None
+    if gem_plots_i_mappe is not None:
+        gem_plots_i_mappe = Path(gem_plots_i_mappe)
+        filnavn = gem_plots_i_mappe / Path(f"{punktsamling.navn}.png")
+
     # Plot punktsamlingens tidsserier
-    plot_tidsserier(punktsamling.navn, tidsserier)
+    plot_tidsserier(punktsamling.navn, tidsserier, filnavn=filnavn)
 
     # Detaljerede plots af analyseresultater for de enkelte tidsrækker.
     for ts in tidsserier:
-        plot_hts_analyse("Kote [mm]", ts.linreg, ts_statistik[ts.navn])
+        if gem_plots_i_mappe is not None:
+            filnavn = f"{ts_statistik[ts.navn].TidsserieID}.png"
+            # Nogle tidsseriers navne indeholder "/". Disse erstattes af "_"
+            filnavn = filnavn.replace("/", "_")
+            filnavn = gem_plots_i_mappe / filnavn
+
+        plot_hts_analyse("Kote [mm]", ts.linreg, ts_statistik[ts.navn], filnavn=filnavn)
 
     return

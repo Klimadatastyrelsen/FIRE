@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Callable
 
 import matplotlib.pyplot as plt
@@ -94,6 +95,7 @@ def plot_gnss_analyse(
     statistik: StatistikGnssSamlet,
     alpha: float = 0.05,
     er_samlet: bool = False,
+    filnavn: Path = None,
 ):
     """
     Plot resultaterne af en GNSS-analyse.
@@ -116,7 +118,7 @@ def plot_gnss_analyse(
     delta_ci_samlet = linreg.compute_confidence_band(
         x_præd,
         alpha=alpha,
-        var_population=linreg.var_samlet # insert population variance here
+        var_population=linreg.var_samlet,  # insert population variance here
     )
 
     # Uplift
@@ -142,10 +144,10 @@ def plot_gnss_analyse(
     )
 
     # Konfidensbånd
-    ax.plot(x_præd, y_præd-delta_ci, color="green")
+    ax.plot(x_præd, y_præd - delta_ci, color="green")
     ax.plot(
         x_præd,
-        y_præd+delta_ci,
+        y_præd + delta_ci,
         color="green",
         label=f"{100*(1-alpha):g}% Konfidensbånd",
     )
@@ -154,12 +156,12 @@ def plot_gnss_analyse(
     if er_samlet:
         ax.plot(
             x_præd,
-            y_præd-delta_ci_samlet,
+            y_præd - delta_ci_samlet,
             color="blue",
         )
         ax.plot(
             x_præd,
-            y_præd+delta_ci_samlet,
+            y_præd + delta_ci_samlet,
             color="blue",
             label=f"{100*(1-alpha):g}% Konfidensbånd (samlet)",
         )
@@ -219,6 +221,11 @@ Std. af data fra alle tidsserier (samlet) = {statistik.std_samlet:.2f} mm"
         plt.figtext(0.55, 0.11, z_tekst)
     plt.figtext(0.55, 0.05, std_tekst)
 
+    if filnavn is not None:
+        plt.savefig(filnavn)
+        plt.close()
+        return
+
     plt.show()
 
 
@@ -228,6 +235,7 @@ def plot_hts_analyse(
     statistik: StatistikHts,
     alpha: float = 0.05,
     plot_errbars: bool = False,
+    filnavn: Path = None,
 ):
     """
     Plot resultaterne af en Højdetidsserie-analyse.
@@ -265,10 +273,10 @@ def plot_hts_analyse(
     )
 
     # Konfidensbånd
-    ax.plot(x_præd, y_præd-delta_ci, color="green")
+    ax.plot(x_præd, y_præd - delta_ci, color="green")
     ax.plot(
         x_præd,
-        y_præd+delta_ci,
+        y_præd + delta_ci,
         color="green",
         label=f"{100*(1-alpha):g}% Konfidensbånd",
     )
@@ -310,6 +318,11 @@ def plot_hts_analyse(
         ha="center",
         va="center",
     )
+
+    if filnavn is not None:
+        plt.savefig(filnavn)
+        plt.close()
+        return
 
     plt.show()
 
@@ -377,12 +390,12 @@ def plot_konfidensbånd(x: list, y: list, y_enhed: str = "mm"):
     )
     plt.plot(
         x_præd,
-        y_præd-delta_ci,
+        y_præd - delta_ci,
         "g-",
     )
     plt.plot(
         x_præd,
-        y_præd+delta_ci,
+        y_præd + delta_ci,
         "g-",
         label="95% konf. bånd",
     )
@@ -394,6 +407,7 @@ def plot_tidsserier(
     tidsserier: list[HøjdeTidsserie],
     fremhæv_nyeste_punkt: bool = False,
     y_enhed: str = "mm",
+    filnavn: Path = None,
 ) -> None:
     """
     Et simpelt plot af en liste af Højdetidsserier
@@ -462,4 +476,10 @@ def plot_tidsserier(
     plt.ylabel(f"Normaliseret kote [{y_enhed}]")
     plt.legend()
     plt.grid()
+
+    if filnavn is not None:
+        plt.savefig(filnavn)
+        plt.close()
+        return
+
     plt.show()
