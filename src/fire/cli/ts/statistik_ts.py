@@ -1,5 +1,7 @@
 from dataclasses import dataclass, fields, asdict
 from datetime import datetime
+from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 
@@ -15,6 +17,16 @@ from fire.api.statistik import (
     Ttest,
     Ztest,
 )
+from fire.cli.pretty_tables import gem_til_csv
+
+
+def gem_statistik_til_csv(fil: Path, stats: Iterable[Statistik]):
+    """Gem liste af ``Statistik`` objekter til csv"""
+    header = next(iter(stats)).header()
+    rows = [s.row() for s in stats]
+
+    gem_til_csv(header, rows, fil)
+
 
 @dataclass
 class Statistik:
