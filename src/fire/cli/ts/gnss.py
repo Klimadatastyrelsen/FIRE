@@ -13,6 +13,9 @@ from fire.api.model import (
 from fire.api.model.tidsserier import (
     TidsserieEnsemble,
 )
+from fire.cli.exceptions import (
+    IntetAtGøre,
+)
 from fire.cli.ts.plot_ts import (
     plot_tidsserie,
     plot_gnss_analyse,
@@ -29,10 +32,10 @@ from fire.cli.ts.statistik_ts import (
 from fire.cli.ts import (
     _udtræk_tidsserie,
     _print_tidsserieoversigt,
+    valider_mappe,
 )
 
 from fire.cli.ts import ts
-
 
 GNSS_TS_PARAMETRE = {
     "t": "t",
@@ -184,7 +187,7 @@ def gnss(objekt: str, parametre: str, fil: click.Path, srid: str, **kwargs) -> N
             fire.cli.firedb.session.query(GNSSTidsserie)
             .filter(GNSSTidsserie._registreringtil == None)
             .all()
-            )  # NOQA
+        )  # NOQA
 
         _print_tidsserieoversigt(tidsserier)
         return
@@ -403,6 +406,13 @@ med 5D tidsserier i den valgte referenceramme analyseres.",
     default=True,
     help="Vælg om plots skal vises eller ej.",
 )
+@click.option(
+    "--gem-plots-i-mappe",
+    required=False,
+    type=click.Path(writable=True),
+    callback=valider_mappe,
+    help="Gem plots i given mappe",
+)
 @fire.cli.default_options()
 def analyse_gnss(
     ts_liste: str,
@@ -418,6 +428,7 @@ def analyse_gnss(
     grad: int,
     alle: bool,
     plot: bool,
+    gem_plots_i_mappe: click.Path,
     **kwargs,
 ):
     """
@@ -646,7 +657,9 @@ def analyse_gnss(
 
     """
     if not plot and not fil:
-        raise SystemExit("Både plotting og skrivning af statistik til disk er fravalgt. Der er intet at foretage.")
+        raise IntetAtGøre(
+            "Både plotting og skrivning af statistik til disk er fravalgt. Der er intet at foretage."
+        )
 
     # denne funktion regner altid på 5D punkter. Kan evt. udvides.
     tidsseriegruppe = "5D"
@@ -710,7 +723,9 @@ def analyse_gnss(
 
     # Indlæs uplift værdier
     if parameter == "u":
-        uplift_reference = læs_uplift_for_tidsserier(tidsserier, uplift_station, uplift_grid)
+        uplift_reference = læs_uplift_for_tidsserier(
+            tidsserier, uplift_station, uplift_grid
+        )
 
     # Beregn lineær regression for alle tidsserier
     for ts in tidsserier:
@@ -742,24 +757,37 @@ def analyse_gnss(
         if parameter == "u":
             reference_hældning = uplift_reference[ts.navn]
 
-        ts_statistik[ts.navn] = beregn_statistik_til_gnss_rapport(ts, alpha=alpha, reference_hældning=reference_hældning, er_samlet=True)
-
+        ts_statistik[ts.navn] = beregn_statistik_til_gnss_rapport(
+            ts, alpha=alpha, reference_hældning=reference_hældning, er_samlet=True
+        )
 
     # Gem statistik
     if fil:
         gem_statistik_til_csv(fil, ts_statistik.values())
-
 
     if not plot:
         return
 
     # Plot analyseresultater
     for _, ts in tsensemble.tidsserier.items():
+        filnavn = None
+        if gem_plots_i_mappe is not None:
+            filnavn = gem_plots_i_mappe / Path(
+                f"{ts_statistik[ts.navn].TidsserieID}.png"
+            )
         plot_gnss_analyse(
-            TS_PLOTTING_LABELS[parameter], ts.linreg, ts_statistik[ts.navn], alpha, er_samlet=True
+            TS_PLOTTING_LABELS[parameter],
+            ts.linreg,
+            ts_statistik[ts.navn],
+            alpha,
+            er_samlet=True,
+            filnavn=filnavn,
         )
 
-def læs_uplift_for_tidsserier(tidsserier: list[Tidsserie], uplift_station: Path, uplift_grid: Path):
+
+def læs_uplift_for_tidsserier(
+    tidsserier: list[Tidsserie], uplift_station: Path, uplift_grid: Path
+):
     """Hjælpefunktion for analyse-gnss til indlæsning af uplift værdier"""
     # Læs uplift-værdier som brugeren eksplicit har givet pr. station.
     uplift_rate_station = {}
