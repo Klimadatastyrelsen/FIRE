@@ -97,6 +97,8 @@ def netoversigt(projektnavn: str, **kwargs) -> None:
     SAG-netoversigt-polygoner.geojson      Lukkesummer for alle fundne polygoner
     SAG-netoversigt-linjer.geojson         Statistik for de enkelte linjer
     """
+    from fire.api.niv.lukkesum import beregn_lukkesummer
+
     er_projekt_okay(projektnavn)
     fire.cli.print("Så kører vi")
 
@@ -123,7 +125,8 @@ def netoversigt(projektnavn: str, **kwargs) -> None:
     resultater = byg_netgeometri_og_singulære(net_uden_ensomme, ensomme_subnet)
 
     # Lukkesumsberegning
-    polygoner = motor.beregn_lukkesummer()
+
+    polygoner = beregn_lukkesummer(motor.multidigraf)
     if len(polygoner) != 0:
         filnavn = f"{projektnavn}-netoversigt-polygoner.geojson"
         fire.cli.print(f"Skriver '{filnavn}'")

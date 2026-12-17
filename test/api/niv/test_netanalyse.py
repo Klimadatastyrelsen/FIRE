@@ -14,6 +14,7 @@ from fire.api.niv.lukkesum import (
     LukkesumStats,
     lukkesum_af_polygon,
     aggreger_multidigraf,
+    beregn_lukkesummer,
 )
 
 
@@ -165,7 +166,7 @@ def test_lukkesum():
     motor = GamaRegn(observationer=observationer, gamle_koter=[])
     digraf = aggreger_multidigraf(motor.multidigraf)
 
-    kredse = motor.beregn_lukkesummer()
+    kredse = beregn_lukkesummer(motor.multidigraf)
     # tjek at der findes 1 kreds
     assert len(kredse) == 1
 
