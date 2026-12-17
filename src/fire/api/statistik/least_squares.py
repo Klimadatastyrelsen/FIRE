@@ -3,7 +3,6 @@ from functools import cached_property
 import numpy as np
 from numpy import ndarray
 from numpy.polynomial import polynomial as P
-from scipy.stats import t, norm
 
 __all__ = [
     "WeightedLeastSquares",
@@ -316,6 +315,8 @@ class PolynomialRegression(WeightedLeastSquares):
         instead of a T-distribution. Population variance might be estimated as the pooled
         variance of multiple samples.
         """
+        from scipy.stats import t, norm
+
         var = var_population or self.MSE
 
         X_pred = self._construct_system_matrix(x_pred, self.degree)
@@ -396,6 +397,8 @@ def compute_confidence_interval_t_distribution(
 
         ci = βᵢ ± delta_ci, where delta_ci = critical_value * Std(βᵢ)
     """
+    from scipy.stats import t
+
     quantile = t.ppf(1 - alpha / 2, dof)
     return quantile * std
 
@@ -412,5 +415,7 @@ def compute_confidence_interval_normal_distribution(
 
         ci = βᵢ ± delta_ci, where delta_ci = critical_value * Std(βᵢ)
     """
+    from scipy.stats import norm
+
     quantile = norm.ppf(1 - alpha / 2)
     return quantile * std
