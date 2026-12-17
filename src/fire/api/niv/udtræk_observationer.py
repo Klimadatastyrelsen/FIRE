@@ -20,7 +20,6 @@ from functools import partial
 
 import fiona
 import shapely
-import pandas as pd
 
 from fire.srid import SRID
 from fire.api.model import (

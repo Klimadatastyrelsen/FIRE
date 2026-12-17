@@ -16,7 +16,6 @@ import xmltodict
 
 import networkx as nx
 import numpy as np
-import pandas as pd
 from rich.console import Console
 
 from fire import uuid
@@ -154,8 +153,8 @@ class RegneMotor(ABC):
     @classmethod
     def fra_dataframe(
         cls,
-        observationer_df: pd.DataFrame,
-        punkter_df: pd.DataFrame,
+        observationer_df, #: pd.DataFrame,
+        punkter_df, #: pd.DataFrame,
         **kwargs,
     ) -> Self:
         """Oversæt fra regneark til internt format"""
@@ -195,7 +194,7 @@ class RegneMotor(ABC):
 
         return cls(observationer=observationer, gamle_koter=gamle_koter, **kwargs)
 
-    def til_dataframe(self) -> pd.DataFrame:
+    def til_dataframe(self): #-> "pd.DataFrame":
         """
         Oversætter udjævningsresultater fra det interne format til dataframe
 
@@ -205,6 +204,7 @@ class RegneMotor(ABC):
         Dvs. at der ignoreres kolonnerne "uuid", "System" og "Udelad publikation". Disse
         kolonner skal man selv udfylde bagefter.
         """
+        import pandas as pd
 
         df_nye = pd.DataFrame(
             [astuple(x) for x in self.nye_koter],

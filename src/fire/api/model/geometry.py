@@ -2,13 +2,13 @@
 # Otherwise based on
 # https://github.com/zzzeek/sqlalchemy/blob/master/examples/postgis/postgis.py
 import re
+import math
 from typing import (
     Tuple,
 )
 
 from sqlalchemy.sql import expression
 from pyproj import Proj
-import pandas as pd
 
 from fire.api.model import columntypes
 
@@ -257,7 +257,7 @@ def normaliser_lokationskoordinat(
     if invers:
         return utm32(λ, φ, inverse=False)
 
-    if pd.isna(λ) or pd.isna(φ) or 0 == λ or 0 == φ:
+    if math.isnan(λ) or math.isnan(φ) or 0 == λ or 0 == φ:
         return (11.0, 56.0)
 
     # Heuristik til at skelne mellem UTM og geografiske koordinater.
