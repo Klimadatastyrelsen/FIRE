@@ -4,7 +4,6 @@ from math import sqrt, pow
 
 import networkx as nx
 import numpy as np
-from matplotlib import pyplot as plt
 
 
 @dataclass
@@ -426,6 +425,8 @@ def plot_lukkesum(luksumstat: LukkesumStats):
     """
     Lav diverse plots af resultaterne af en lukkesumsberegning
     """
+    from matplotlib import pyplot as plt
+
     # Udpak linjestats i hver sin liste
     deltaH_mean = [ls.deltaH_mean for ls in luksumstat.linjer]
     afstand_mean = [ls.afstand_mean for ls in luksumstat.linjer]

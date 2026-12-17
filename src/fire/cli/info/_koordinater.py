@@ -10,16 +10,23 @@ from fire.api.model.tidsserier import GNSSTidsserie
 from fire.cli.ts import (
     _print_tidsserier,
 )
-from fire.cli.ts.plot_ts import (
-    plot_data,
-    plot_tidsserie,
-)
 from fire.cli.exceptions import (
     AfbrydFejl,
     bemærk,
     YndefuldeFejl,
 )
 from fire.ident import klargør_identer_til_søgning, bestem_identtype
+
+def import_plotting(ctx, param, value):
+    if value is True:
+        from fire.cli.ts.plot_ts import (
+            plot_data,
+            plot_tidsserie,
+        )
+        globals()["plot_data"] = plot_data
+        globals()["plot_tidsserie"] = plot_tidsserie
+
+    return value
 
 
 @info.command()
@@ -49,6 +56,7 @@ from fire.ident import klargør_identer_til_søgning, bestem_identtype
 @click.option(
     "-P",
     "--plot",
+    callback = import_plotting,
     is_flag=True,
     default=False,
     help="Plot koordinater som tidsserie. Hvis denne er sat, skal ``--historik/-H`` også være sat.",

@@ -24,10 +24,6 @@ from fire.io.geojson import (
 )
 import fire.cli
 
-from fire.cli.ts.plot_ts import (
-    plot_tidsserier,
-)
-
 from fire.cli.niv import (
     find_faneblad,
     niv,
@@ -73,6 +69,15 @@ def vis_motorhjælp(ctx: click.Context, param, value):
 
     raise SystemExit
 
+def import_plotting(ctx, param, value):
+    if value is True:
+        from fire.cli.ts.plot_ts import (
+            plot_tidsserier,
+        )
+        globals()["plot_tidsserier"] = plot_tidsserier
+
+    return value
+
 @niv.command()
 @fire.cli.default_options()
 @click.argument("projektnavn", nargs=1, type=str)
@@ -104,6 +109,7 @@ def vis_motorhjælp(ctx: click.Context, param, value):
     "-P",
     "--plot",
     type=bool,
+    callback = import_plotting,
     is_flag=True,
     default=False,
     help="Angiv om beregnede koter skal plottes som forlængelse af en tidsserie",

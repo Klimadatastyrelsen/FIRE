@@ -36,8 +36,6 @@ from fire.api.niv.lukkesum import (
 from fire.api.statistik import (
     WeightedLeastSquares,
     Ttest,
-    visualize_matrices,
-    visualize_residuals,
 )
 from fire.cli.pretty_tables import (
     generer_rapporttabel,
@@ -1045,6 +1043,7 @@ Omvendt, så har Fastholdte og Self-Loops ingen indflydelse på de udjævnede ko
         self.nye_koter = self._løs_ligningssystem(X, y, W)
 
         if self.opt_plot:
+            from fire.api.statistik.visualizations import visualize_residuals
             visualize_residuals(self.stats)
 
         self._generer_statistik()
