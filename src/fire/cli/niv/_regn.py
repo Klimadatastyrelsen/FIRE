@@ -24,10 +24,6 @@ from fire.io.geojson import (
 )
 import fire.cli
 
-from fire.cli.ts.plot_ts import (
-    plot_tidsserier,
-)
-
 from fire.cli.niv import (
     find_faneblad,
     niv,
@@ -72,6 +68,7 @@ def vis_motorhjælp(ctx: click.Context, param, value):
     fire.cli.print(motorhjælp)
 
     raise SystemExit
+
 
 @niv.command()
 @fire.cli.default_options()
@@ -314,6 +311,11 @@ def regn(
 
     # Plot tidsserier forlænget med de nyberegnede koter.
     if plot == True:
+        # Kun hvis vi når hertil skal vi bruge plotting rutinerne
+        from fire.cli.ts.plot_ts import (
+            plot_tidsserier,
+        )
+
         kotesystem = fire.cli.firedb.hent_srid(beregning["System"][0])
 
         # Hvis kotesystemet er Jessen, så skal Højdetidsserierne være angivet i Højdetidsserie-fanen.

@@ -10,10 +10,6 @@ from fire.api.model.tidsserier import GNSSTidsserie
 from fire.cli.ts import (
     _print_tidsserier,
 )
-from fire.cli.ts.plot_ts import (
-    plot_data,
-    plot_tidsserie,
-)
 from fire.cli.exceptions import (
     AfbrydFejl,
     bemærk,
@@ -165,6 +161,12 @@ def koordinater(
 
     if not (historik and plot):
         return
+
+    # vi skal først bruge plotting rutiner hvis vi er nået herned
+    from fire.cli.ts.plot_ts import (
+        plot_data,
+        plot_tidsserie,
+    )
 
     # Vi plotter bare tidsseriens x,y,z værdier som de er, (medmindre de er None) da de
     # umiddelbart er de eneste vi er sikre på eksisterer.

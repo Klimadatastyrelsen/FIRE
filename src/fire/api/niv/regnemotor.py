@@ -16,7 +16,6 @@ import xmltodict
 
 import networkx as nx
 import numpy as np
-import pandas as pd
 from rich.console import Console
 
 from fire import uuid
@@ -27,17 +26,9 @@ from fire.api.niv.datatyper import (
     NivKote,
     NivObservation,
 )
-from fire.api.niv.lukkesum import (
-    LukkesumStats,
-    find_polygoner,
-    aggreger_multidigraf,
-    lukkesum_af_polygon,
-)
 from fire.api.statistik import (
     WeightedLeastSquares,
     Ttest,
-    visualize_matrices,
-    visualize_residuals,
 )
 from fire.cli.pretty_tables import (
     generer_rapporttabel,
@@ -156,11 +147,14 @@ class RegneMotor(ABC):
     @classmethod
     def fra_dataframe(
         cls,
-        observationer_df: pd.DataFrame,
-        punkter_df: pd.DataFrame,
+        observationer_df,
+        punkter_df,
         **kwargs,
     ) -> Self:
         """Oversæt fra regneark til internt format"""
+        # observationer_df og punkter_df antages at være pandas.Dataframes.
+        # ved ikke at lave typehint, kan vi spare at importe pandas
+
         observationer = []
         for i, obs in observationer_df.iterrows():
             # først beregn spredning
@@ -197,7 +191,7 @@ class RegneMotor(ABC):
 
         return cls(observationer=observationer, gamle_koter=gamle_koter, **kwargs)
 
-    def til_dataframe(self) -> pd.DataFrame:
+    def til_dataframe(self):
         """
         Oversætter udjævningsresultater fra det interne format til dataframe
 
@@ -207,6 +201,9 @@ class RegneMotor(ABC):
         Dvs. at der ignoreres kolonnerne "uuid", "System" og "Udelad publikation". Disse
         kolonner skal man selv udfylde bagefter.
         """
+        # pandas tager lidt tid at importere, så import udskydes til der er brug for det
+        # dog resulterer det i, at vi ikke kan lave ordentlig typehint
+        import pandas as pd
 
         df_nye = pd.DataFrame(
             [astuple(x) for x in self.nye_koter],
@@ -326,42 +323,6 @@ class RegneMotor(ABC):
 
         return net_uden_ensomme, ensomme_subnet, estimerbare_punkter
 
-    def beregn_lukkesummer(
-        self, min_længde=3, metode: str = None, **kwargs
-    ) -> dict[tuple[PunktNavn], LukkesumStats]:
-        """
-        Finder polygoner i nivellementnettet og beregner lukkesummer
-
-        Returnerer en dict hvor nøglerne er selve polygonerne, givet ved `kredse`, og
-        værdierne er de beregnde statistiske parametre, herunder lukkesummer, pakket ind i
-        dataklassen `LukkesumStats`.
-
-        Ønsker man at beregne lukkesummen af en bestemt polygon kan man bruge
-        `lukkesum_af_polygon` direkte.
-        """
-        # Hvis metode ikke er eksplicit sat, så bruger vi simpelt tjek for at vælge
-        # metoden. Hvis der er mange observationer, så kan antallet af polygoner nemlig
-        # eksplodere, og det er derfor nødvendigt med en anden metode.
-        if metode is None:
-            metode = "mcb"
-            if len(self.observationer) > 1000:
-                metode = "cb"
-
-        polygoner = find_polygoner(
-            self.multidigraf, min_længde=min_længde, metode=metode, **kwargs
-        )
-
-        # Præaggreger observationer
-        digraf = aggreger_multidigraf(self.multidigraf)
-
-        lukkesummer = {
-            tuple(kreds): lukkesum_af_polygon(
-                digraf, kreds, lukket=True
-            ).omregn_til_mm()
-            for kreds in polygoner
-        }
-
-        return lukkesummer
 
     @abstractmethod
     def udjævn(self):
@@ -1045,6 +1006,9 @@ Omvendt, så har Fastholdte og Self-Loops ingen indflydelse på de udjævnede ko
         self.nye_koter = self._løs_ligningssystem(X, y, W)
 
         if self.opt_plot:
+            # vi udskyder import af plotting rutiner til der rent faktisk er brug for dem
+            from fire.api.statistik.visualizations import visualize_residuals
+
             visualize_residuals(self.stats)
 
         self._generer_statistik()

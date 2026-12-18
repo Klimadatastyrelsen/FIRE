@@ -16,14 +16,6 @@ from fire.api.model.tidsserier import (
 from fire.cli.exceptions import (
     IntetAtGøre,
 )
-from fire.cli.ts.plot_ts import (
-    plot_tidsserie,
-    plot_gnss_analyse,
-    plot_data,
-    plot_fit,
-    plot_konfidensbånd,
-    TS_PLOTTING_LABELS,
-)
 from fire.cli.ts.statistik_ts import (
     beregn_statistik_til_gnss_rapport,
     gem_statistik_til_csv,
@@ -282,6 +274,13 @@ def plot_gnss(tidsserie: str, plottype: str, parametre: str, **kwargs) -> None:
         :alt: Eksempel på plot af 5D-tidsserie for TEJH.
 
     """
+    from fire.cli.ts.plot_ts import (
+        plot_tidsserie,
+        plot_data,
+        plot_fit,
+        plot_konfidensbånd,
+    )
+
     # Dynamisk default værdi baseret på plottype.
     # Se https://stackoverflow.com/questions/51846634/click-dynamic-defaults-for-prompts-based-on-other-options for andre muligheder
     if parametre is None:
@@ -767,6 +766,12 @@ def analyse_gnss(
 
     if not plot:
         return
+
+    # Først hernede skal vi bruge plotting rutinerne
+    from fire.cli.ts.plot_ts import (
+        plot_gnss_analyse,
+        TS_PLOTTING_LABELS,
+    )
 
     # Plot analyseresultater
     for _, ts in tsensemble.tidsserier.items():

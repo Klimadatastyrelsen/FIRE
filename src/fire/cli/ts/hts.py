@@ -20,14 +20,6 @@ from fire.cli.ts.statistik_ts import (
     beregn_statistik_til_hts_rapport,
     gem_statistik_til_csv,
 )
-from fire.cli.ts.plot_ts import (
-    plot_tidsserie,
-    plot_data,
-    plot_fit,
-    plot_konfidensbånd,
-    plot_hts_analyse,
-    plot_tidsserier,
-)
 
 from fire.cli.ts import ts
 
@@ -185,6 +177,13 @@ def plot_hts(tidsserie: str, plottype: str, parametre: str, **kwargs) -> None:
         :alt: Eksempel på plot af højde-tidsserie for GED5.
 
     """
+    from fire.cli.ts.plot_ts import (
+        plot_tidsserie,
+        plot_data,
+        plot_fit,
+        plot_konfidensbånd,
+    )
+
     plot_funktioner = {
         "rå": plot_data,
         "fit": plot_fit,
@@ -399,6 +398,12 @@ def analyse_hts(
 
     if not plot:
         return
+
+    # Først hernede skal vi bruge plotting rutinerne
+    from fire.cli.ts.plot_ts import (
+        plot_hts_analyse,
+        plot_tidsserier,
+    )
 
     filnavn = None
     if gem_plots_i_mappe is not None:

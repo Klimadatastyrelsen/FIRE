@@ -4,7 +4,6 @@ from math import sqrt, pow
 
 import networkx as nx
 import numpy as np
-from matplotlib import pyplot as plt
 
 
 @dataclass
@@ -422,10 +421,50 @@ def find_polygoner(
     return kredse
 
 
+def beregn_lukkesummer(
+        multidigraf: nx.MultiDiGraph, min_længde: int = 3, metode: str = None, **kwargs
+    ) -> dict[tuple[str], LukkesumStats]:
+        """
+        Finder polygoner i nivellementnettet og beregner lukkesummer
+
+        Returnerer en dict hvor nøglerne er selve polygonerne, givet ved `kredse`, og
+        værdierne er de beregnde statistiske parametre, herunder lukkesummer, pakket ind i
+        dataklassen `LukkesumStats`.
+
+        Ønsker man at beregne lukkesummen af en bestemt polygon kan man bruge
+        `lukkesum_af_polygon` direkte.
+        """
+        # Hvis metode ikke er eksplicit sat, så bruger vi simpelt tjek for at vælge
+        # metoden. Hvis der er mange observationer, så kan antallet af polygoner nemlig
+        # eksplodere, og det er derfor nødvendigt med en anden metode.
+        if metode is None:
+            metode = "mcb"
+            if len(multidigraf.edges) > 1000:
+                metode = "cb"
+
+        polygoner = find_polygoner(
+            multidigraf, min_længde=min_længde, metode=metode, **kwargs
+        )
+
+        # Præaggreger observationer
+        digraf = aggreger_multidigraf(multidigraf)
+
+        lukkesummer = {
+            tuple(kreds): lukkesum_af_polygon(
+                digraf, kreds, lukket=True
+            ).omregn_til_mm()
+            for kreds in polygoner
+        }
+
+        return lukkesummer
+
+
 def plot_lukkesum(luksumstat: LukkesumStats):
     """
     Lav diverse plots af resultaterne af en lukkesumsberegning
     """
+    from matplotlib import pyplot as plt
+
     # Udpak linjestats i hver sin liste
     deltaH_mean = [ls.deltaH_mean for ls in luksumstat.linjer]
     afstand_mean = [ls.afstand_mean for ls in luksumstat.linjer]
