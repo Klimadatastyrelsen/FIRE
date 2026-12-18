@@ -399,6 +399,7 @@ def analyse_hts(
     if not plot:
         return
 
+    # Først hernede skal vi bruge plotting rutinerne
     from fire.cli.ts.plot_ts import (
         plot_hts_analyse,
         plot_tidsserier,

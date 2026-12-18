@@ -43,6 +43,7 @@ class Ztest(HypothesisTest):
     """Conduct two-sided Z-test"""
 
     def __init__(self, std_est: float, H0: float = 0, alpha: float = 0.05):
+        # importer først scipy når der er brug for det
         from scipy.stats import norm
 
         critical_value = norm.ppf(1 - alpha / 2)
@@ -59,6 +60,7 @@ class Ttest(HypothesisTest):
         H0: float = 0,
         alpha: float = 0.05,
     ):
+        # importer først scipy når der er brug for det
         from scipy.stats import t
 
         self.dof = dof

@@ -315,6 +315,7 @@ class PolynomialRegression(WeightedLeastSquares):
         instead of a T-distribution. Population variance might be estimated as the pooled
         variance of multiple samples.
         """
+        # importer først scipy når der er brug for det
         from scipy.stats import t, norm
 
         var = var_population or self.MSE

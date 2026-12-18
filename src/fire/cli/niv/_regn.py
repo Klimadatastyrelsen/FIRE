@@ -69,14 +69,6 @@ def vis_motorhjælp(ctx: click.Context, param, value):
 
     raise SystemExit
 
-def import_plotting(ctx, param, value):
-    if value is True:
-        from fire.cli.ts.plot_ts import (
-            plot_tidsserier,
-        )
-        globals()["plot_tidsserier"] = plot_tidsserier
-
-    return value
 
 @niv.command()
 @fire.cli.default_options()
@@ -109,7 +101,6 @@ def import_plotting(ctx, param, value):
     "-P",
     "--plot",
     type=bool,
-    callback = import_plotting,
     is_flag=True,
     default=False,
     help="Angiv om beregnede koter skal plottes som forlængelse af en tidsserie",
@@ -320,6 +311,11 @@ def regn(
 
     # Plot tidsserier forlænget med de nyberegnede koter.
     if plot == True:
+        # Kun hvis vi når hertil skal vi bruge plotting rutinerne
+        from fire.cli.ts.plot_ts import (
+            plot_tidsserier,
+        )
+
         kotesystem = fire.cli.firedb.hent_srid(beregning["System"][0])
 
         # Hvis kotesystemet er Jessen, så skal Højdetidsserierne være angivet i Højdetidsserie-fanen.

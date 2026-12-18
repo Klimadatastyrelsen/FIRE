@@ -280,6 +280,7 @@ def plot_gnss(tidsserie: str, plottype: str, parametre: str, **kwargs) -> None:
         plot_fit,
         plot_konfidensbånd,
     )
+
     # Dynamisk default værdi baseret på plottype.
     # Se https://stackoverflow.com/questions/51846634/click-dynamic-defaults-for-prompts-based-on-other-options for andre muligheder
     if parametre is None:
@@ -766,6 +767,7 @@ def analyse_gnss(
     if not plot:
         return
 
+    # Først hernede skal vi bruge plotting rutinerne
     from fire.cli.ts.plot_ts import (
         plot_gnss_analyse,
         TS_PLOTTING_LABELS,

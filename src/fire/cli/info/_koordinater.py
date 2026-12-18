@@ -17,17 +17,6 @@ from fire.cli.exceptions import (
 )
 from fire.ident import klargør_identer_til_søgning, bestem_identtype
 
-def import_plotting(ctx, param, value):
-    if value is True:
-        from fire.cli.ts.plot_ts import (
-            plot_data,
-            plot_tidsserie,
-        )
-        globals()["plot_data"] = plot_data
-        globals()["plot_tidsserie"] = plot_tidsserie
-
-    return value
-
 
 @info.command()
 @click.option(
@@ -56,7 +45,6 @@ def import_plotting(ctx, param, value):
 @click.option(
     "-P",
     "--plot",
-    callback = import_plotting,
     is_flag=True,
     default=False,
     help="Plot koordinater som tidsserie. Hvis denne er sat, skal ``--historik/-H`` også være sat.",
@@ -173,6 +161,12 @@ def koordinater(
 
     if not (historik and plot):
         return
+
+    # vi skal først bruge plotting rutiner hvis vi er nået herned
+    from fire.cli.ts.plot_ts import (
+        plot_data,
+        plot_tidsserie,
+    )
 
     # Vi plotter bare tidsseriens x,y,z værdier som de er, (medmindre de er None) da de
     # umiddelbart er de eneste vi er sikre på eksisterer.

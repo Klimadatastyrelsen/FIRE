@@ -147,11 +147,14 @@ class RegneMotor(ABC):
     @classmethod
     def fra_dataframe(
         cls,
-        observationer_df, #: pd.DataFrame,
-        punkter_df, #: pd.DataFrame,
+        observationer_df,
+        punkter_df,
         **kwargs,
     ) -> Self:
         """Oversæt fra regneark til internt format"""
+        # observationer_df og punkter_df antages at være pandas.Dataframes.
+        # ved ikke at lave typehint, kan vi spare at importe pandas
+
         observationer = []
         for i, obs in observationer_df.iterrows():
             # først beregn spredning
@@ -188,7 +191,7 @@ class RegneMotor(ABC):
 
         return cls(observationer=observationer, gamle_koter=gamle_koter, **kwargs)
 
-    def til_dataframe(self): #-> "pd.DataFrame":
+    def til_dataframe(self):
         """
         Oversætter udjævningsresultater fra det interne format til dataframe
 
@@ -198,6 +201,8 @@ class RegneMotor(ABC):
         Dvs. at der ignoreres kolonnerne "uuid", "System" og "Udelad publikation". Disse
         kolonner skal man selv udfylde bagefter.
         """
+        # pandas tager lidt tid at importere, så import udskydes til der er brug for det
+        # dog resulterer det i, at vi ikke kan lave ordentlig typehint
         import pandas as pd
 
         df_nye = pd.DataFrame(
@@ -1001,7 +1006,9 @@ Omvendt, så har Fastholdte og Self-Loops ingen indflydelse på de udjævnede ko
         self.nye_koter = self._løs_ligningssystem(X, y, W)
 
         if self.opt_plot:
+            # vi udskyder import af plotting rutiner til der rent faktisk er brug for dem
             from fire.api.statistik.visualizations import visualize_residuals
+
             visualize_residuals(self.stats)
 
         self._generer_statistik()
